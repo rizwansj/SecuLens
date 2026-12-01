@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecuLens</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='49' fill='%23050507'/%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='42'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)' fill='%23e2e8f0'%3E%3Cpath d='M2 2 H32 V34 H22 V21 L12 42 H32 V98 H2 V59 H14 L22 79 V51 H2 Z'/%3E%3Cpath d='M36 2 H64 V21 H46 V41 H59 V51 H46 V79 H64 V98 H36 Z'/%3E%3Cpath d='M68 2 H98 V34 H87 L78 21 V79 L87 66 H98 V98 H68 Z'/%3E%3C/g%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #030305;
+      --glass: rgba(14, 15, 18, 0.58);
+      --glass-elev: rgba(22, 24, 29, 0.68);
+      --glass-soft: rgba(212, 218, 228, 0.038);
+      --glass-hover: rgba(226, 232, 240, 0.08);
+      --border: rgba(215, 222, 232, 0.11);
+      --border-hi: rgba(235, 240, 248, 0.24);
+      --highlight: rgba(255, 255, 255, 0.085);
+
+      --accent: #e2e8f0;
+      --accent-soft: rgba(226, 232, 240, 0.12);
+      --accent-glow: rgba(226, 232, 240, 0.22);
+      --violet: #cbd5e1;
+
+      --green: #34d399;
+      --red: #f87171;
+      --orange: #fb923c;
+      --yellow: #fbbf24;
+
+      --text: #f3f4f6;
+      --text-2: #a1a1aa;
+      --text-3: #6b7280;
+
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --radius: 18px;
+      --radius-sm: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* AMBIENT DARK-BLACK & SILVER BACKDROP */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(115px);
+      opacity: 0.48;
+    }
+    .orb-1 {
+      width: 580px; height: 580px;
+      top: -200px; left: -120px;
+      background: radial-gradient(circle, rgba(226, 232, 240, 0.14), transparent 70%);
+    }
+    .orb-2 {
+      width: 620px; height: 620px;
+      top: -160px; right: -160px;
+      background: radial-gradient(circle, rgba(161, 161, 170, 0.12), transparent 70%);
+    }
+    .orb-3 {
+      width: 520px; height: 520px;
+      bottom: -230px; left: 36%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 70%);
+    }
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(226,232,240,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226,232,240,0.022) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 50% 25%, black 30%, transparent 80%);
+    }
+
+    /* SCROLLBARS */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(226,232,240,0.14); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(226,232,240,0.26); }
+
+    /* GLASS SURFACE MIXIN */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(110%);
+      -webkit-backdrop-filter: blur(26px) saturate(110%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--highlight), 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* TOP NAVIGATION */
+    header {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 10px 18px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(12, 13, 16, 0.68);
+      backdrop-filter: blur(26px) saturate(115%);
+      -webkit-backdrop-filter: blur(26px) saturate(115%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--highlight), 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 1500px) {
+      header { margin: 14px 20px 0; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(226,232,240,0.12), rgba(24,24,27,0.7));
+      border: 1px solid rgba(226,232,240,0.24);
+      display: flex; align-items: center; justify-content: center;
+      padding: 4px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 16px rgba(0,0,0,0.55);
+    }
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ghost-btn {
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all .18s ease;
+    }
+    .ghost-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+
+    /* MAIN WORKSPACE */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .panel-title svg { color: var(--text-2); }
+    .meta-pill {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-2);
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* LANGUAGE & SAMPLE STRIP */
+    .lang-bar {
+      display: flex;
+      gap: 4px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.14);
+    }
+    .lang-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all .16s ease;
+    }
+    .lang-btn:hover {
+      color: var(--text);
+      background: var(--glass-soft);
+    }
+    .lang-btn.active {
+      background: rgba(226, 232, 240, 0.12);
+      border-color: rgba(226, 232, 240, 0.34);
+      color: var(--text);
+    }
+
+    .samples-strip {
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .samples-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .micro-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+    }
+    .sample-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sample-chip {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      transition: all .16s ease;
+    }
+    .sample-chip:hover {
+      border-color: var(--border-hi);
+      color: var(--text);
+      background: var(--glass-hover);
+    }
+    .upload-link {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-hi);
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all .16s ease;
+    }
+    .upload-link:hover {
+      color: var(--text);
+      border-color: rgba(226, 232, 240, 0.5);
+      background: rgba(226, 232, 240, 0.06);
+    }
+
+    /* TRANSLUCENT CODE EDITOR */
+    .editor-wrap {
+      position: relative;
+      display: flex;
+      height: 455px;
+      background: rgba(2, 2, 4, 0.56);
+      overflow: hidden;
+      transition: background .18s ease;
+    }
+    .editor-wrap.drag-over {
+      outline: 1.5px dashed rgba(226, 232, 240, 0.55);
+      outline-offset: -6px;
+      background: rgba(226, 232, 240, 0.04);
+    }
+    .gutter {
+      width: 50px;
+      background: rgba(0, 0, 0, 0.34);
+      border-right: 1px solid var(--border);
+      padding: 14px 0;
+      overflow: hidden;
+      user-select: none;
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 21px;
+      color: var(--text-3);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .gutter-line {
+      padding: 0 10px 0 6px;
+      height: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .gutter-line.vuln-critical { background: rgba(248,113,113,0.12); color: #fca5a5; }
+    .gutter-line.vuln-high { background: rgba(251,146,60,0.11); color: #fdba74; }
+    .gutter-line.vuln-medium { background: rgba(251,191,36,0.09); color: #fde68a; }
+    .gutter-line.vuln-low { background: rgba(52,211,153,0.09); color: #6ee7b7; }
+    .gutter-line.active-focus { box-shadow: inset 2px 0 0 var(--accent); color: var(--text); }
+    .gutter-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+    textarea#codeInput {
+      flex: 1;
+      height: 100%;
+      background: transparent;
+      color: #e5e7eb;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 21px;
+      border: none;
+      outline: none;
+      padding: 14px 16px;
+      resize: none;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      caret-color: #f8fafc;
+    }
+    textarea#codeInput::placeholder { color: #4b5563; }
+
+    .progress-bar { height: 2px; background: transparent; overflow: hidden; }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #94a3b8, #f8fafc);
+      transition: width .24s ease;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      align-items: center;
+    }
+    .btn-scan {
+      flex: 1;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(226, 232, 240, 0.28);
+      background: linear-gradient(135deg, rgba(226,232,240,0.18), rgba(161,161,170,0.07));
+      color: #f8fafc;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 20px rgba(0,0,0,0.4);
+      transition: all .18s ease;
+    }
+    .btn-scan:hover {
+      background: linear-gradient(135deg, rgba(226,232,240,0.26), rgba(161,161,170,0.13));
+      border-color: rgba(226, 232, 240, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 8px 26px rgba(226,232,240,0.10);
+      transform: translateY(-1px);
+    }
+    .btn-scan:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* RIGHT PANEL: SCORE & TABS */
+    .score-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .score-gauge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gauge-svg { width: 34px; height: 34px; transform: rotate(-90deg); }
+    .gauge-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 3.5; }
+    .gauge-fg { fill: none; stroke-width: 3.5; stroke-linecap: round; transition: stroke-dashoffset .6s ease, stroke .3s; }
+    .score-num {
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .grade-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* SUMMARY STRIP */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.14);
+    }
+    .summary-cell {
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+      transition: background .15s ease;
+      position: relative;
+    }
+    .summary-cell:last-child { border-right: none; }
+    .summary-cell:hover { background: var(--glass-soft); }
+    .summary-cell.active-filter { background: rgba(255,255,255,0.045); }
+    .summary-cell.active-filter::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .summary-cell .count {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-cell .label {
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .c-all { color: var(--text); }
+    .c-red { color: var(--red); }
+    .c-orange { color: var(--orange); }
+    .c-yellow { color: var(--yellow); }
+    .c-green { color: var(--green); }
+
+    /* RESULT TABS & FILTER */
+    .result-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .filter-controls { display: flex; gap: 6px; align-items: center; }
+    .glass-input, .glass-select {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .glass-input { width: 148px; }
+    .glass-input::placeholder { color: var(--text-3); }
+    .glass-input:focus, .glass-select:focus { border-color: rgba(226,232,240,0.45); }
+    .glass-select { color: var(--text-2); cursor: pointer; }
+    .glass-select option { background: #0c0d10; color: var(--text); }
+
+    /* FINDINGS BODY */
+    .results-body {
+      height: 452px;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .vuln-item {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    .vuln-item:hover {
+      background: rgba(255, 255, 255, 0.042);
+      border-color: var(--border-hi);
+    }
+    .vuln-item.critical { border-left-color: var(--red); }
+    .vuln-item.high { border-left-color: var(--orange); }
+    .vuln-item.medium { border-left-color: var(--yellow); }
+    .vuln-item.low { border-left-color: var(--green); }
+
+    .vuln-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .vuln-type {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .tag-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .sev-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .sev-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .sev-critical { background: rgba(248,113,113,0.12); color: var(--red); }
+    .sev-high { background: rgba(251,146,60,0.12); color: var(--orange); }
+    .sev-medium { background: rgba(251,191,36,0.11); color: var(--yellow); }
+    .sev-low { background: rgba(52,211,153,0.11); color: var(--green); }
+
+    .meta-chip {
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .taint-chip {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(226,232,240,0.10);
+      color: #e2e8f0;
+      border: 1px solid rgba(226,232,240,0.24);
+    }
+
+    .vuln-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-bottom: 9px;
+    }
+    .vuln-meta-sub {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-left: 4px;
+    }
+
+    .vuln-line-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: var(--text);
+      background: rgba(226, 232, 240, 0.055);
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background .15s ease;
+    }
+    .vuln-line-btn:hover { background: rgba(226, 232, 240, 0.11); }
+
+    .taint-trace {
+      margin-top: 9px;
+      padding: 8px 10px;
+      background: rgba(226, 232, 240, 0.035);
+      border: 1px solid rgba(226, 232, 240, 0.14);
+      border-radius: 9px;
+      font-size: 11px;
+    }
+    .taint-head {
+      color: #e2e8f0;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+    .taint-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 3px 0;
+      font-family: var(--mono);
+    }
+    .taint-role {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      min-width: 64px;
+      text-align: center;
+    }
+    .role-source { background: rgba(251,146,60,0.16); color: #fdba74; }
+    .role-prop { background: rgba(226,232,240,0.14); color: #e2e8f0; }
+    .role-sink { background: rgba(248,113,113,0.16); color: #fca5a5; }
+
+    .vuln-fix {
+      font-size: 11.5px;
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.045);
+      border: 1px solid rgba(52, 211, 153, 0.16);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 9px;
+    }
+    .vuln-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mini-btn {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--glass-soft);
+      color: var(--text-2);
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all .15s ease;
+    }
+    .mini-btn:hover { border-color: var(--border-hi); color: var(--text); background: var(--glass-hover); }
+    .mini-btn.fix-btn {
+      background: rgba(52, 211, 153, 0.09);
+      border-color: rgba(52, 211, 153, 0.28);
+      color: #6ee7b7;
+    }
+    .mini-btn.fix-btn:hover { background: rgba(52, 211, 153, 0.18); color: #ecfdf5; }
+
+    .secure-snippet {
+      display: none;
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 11px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #86efac;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .secure-snippet.open { display: block; }
+
+    /* EMPTY & SAFE STATES */
+    .empty-state, .safe-state {
+      text-align: center;
+      padding: 92px 24px;
+      color: var(--text-3);
+    }
+    .state-icon {
+      width: 44px; height: 44px;
+      margin: 0 auto 14px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    .safe-state .state-icon {
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.28);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .safe-state h3 { color: var(--text); font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+    .empty-state p, .safe-state p { font-size: 12.5px; color: var(--text-2); max-width: 340px; margin: 0 auto; }
+
+    /* ANALYTICS & COMPLIANCE */
+    .stat-block { margin-bottom: 18px; }
+    .stat-block h4 {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 5px; }
+    .bar-track { height: 5px; background: rgba(226,232,240,0.06); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #64748b, #e2e8f0); }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .metric-box {
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .metric-box .ml { font-size: 11px; color: var(--text-3); }
+    .metric-box .mv { font-size: 19px; font-weight: 700; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    /* BOTTOM EXECUTIVE REPORT */
+    .report-panel {
+      margin-top: 18px;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .report-inner { padding: 16px 18px; }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 900px) { .report-grid { grid-template-columns: repeat(2, 1fr); } }
+    .report-card {
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      text-align: center;
+    }
+    .report-card .rc-label { font-size: 10.5px; color: var(--text-3); margin-bottom: 3px; }
+    .report-card .rc-val { font-size: 18px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .export-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+    /* FROSTED MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 11, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 740px;
+      max-height: 84vh;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.02);
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; }
+    .rule-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      background: var(--glass-soft);
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .rule-form input, .rule-form select {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .rule-form input:focus, .rule-form select:focus { border-color: rgba(226,232,240,0.45); }
+    .rule-form .full { grid-column: 1 / -1; }
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-soft);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 120;
+      background: rgba(14, 15, 18, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @keyframes pulseOpacity { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .scanning { animation: pulseOpacity 0.9s infinite; }
+  </style>
+</head>
+<body>
+
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="ambient-grid"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="secMonogramClip">
+            <circle cx="50" cy="50" r="47" />
+          </clipPath>
+          <linearGradient id="secSilverGrad" x1="12" y1="8" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="45%" stop-color="#d4d8df" />
+            <stop offset="80%" stop-color="#8b929e" />
+            <stop offset="100%" stop-color="#e5e7eb" />
+          </linearGradient>
+        </defs>
+        <g clip-path="url(#secMonogramClip)" fill="url(#secSilverGrad)">
+          <!-- S -->
+          <path d="M2 2 H32 V34 H22 V21 L12 42 H32 V98 H2 V59 H14 L22 79 V51 H2 Z" />
+          <!-- E -->
+          <path d="M36 2 H64 V21 H46 V41 H59 V51 H46 V79 H64 V98 H36 Z" />
+          <!-- C -->
+          <path d="M68 2 H98 V34 H87 L78 21 V79 L87 66 H98 V98 H68 Z" />
+        </g>
+      </svg>
+    </div>
+    <div class="brand-title">
+      <h1>SecuLens</h1>
+      <span class="brand-sub">Scan. Detect. Secure.</span>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button class="ghost-btn" onclick="openRulesModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.01 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Rules
+    </button>
+    <button class="ghost-btn" onclick="switchRightTab('analytics')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      Telemetry
+    </button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT: CODE STUDIO -->
+    <div class="panel glass">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Source Input
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="meta-pill" id="detectedLangTag">Python</span>
+          <span class="meta-pill" id="lineCount">0L</span>
+        </div>
+      </div>
+
+      <div class="lang-bar">
+        <button class="lang-btn" data-lang="auto" onclick="setLang(this,'auto')">Auto</button>
+        <button class="lang-btn active" data-lang="python" onclick="setLang(this,'python')">Python</button>
+        <button class="lang-btn" data-lang="javascript" onclick="setLang(this,'javascript')">JS / TS</button>
+        <button class="lang-btn" data-lang="c" onclick="setLang(this,'c')">C / C++</button>
+        <button class="lang-btn" data-lang="php" onclick="setLang(this,'php')">PHP</button>
+        <button class="lang-btn" data-lang="java" onclick="setLang(this,'java')">Java</button>
+        <button class="lang-btn" data-lang="go" onclick="setLang(this,'go')">Go</button>
+      </div>
+
+      <div class="samples-strip">
+        <div class="samples-left">
+          <span class="micro-label">Presets</span>
+          <div class="sample-chips" id="sampleChips"></div>
+        </div>
+        <label class="upload-link" title="Open or drop a source file">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Open File
+          <input type="file" id="fileInput" hidden accept=".py,.js,.ts,.jsx,.tsx,.c,.cpp,.h,.hpp,.php,.java,.go,.txt" />
+        </label>
+      </div>
+
+      <div class="editor-wrap" id="editorDropZone">
+        <div class="gutter" id="lineGutter"><div class="gutter-line"><span>1</span></div></div>
+        <textarea id="codeInput" spellcheck="false" placeholder="// Paste or drop source code here...
+//
+// SecuLens Engine:
+//   • Intra-procedural taint tracking (source → propagate → sink)
+//   • High-entropy secret & API key detection
+//   • CWE & OWASP Top 10:2021 static rules across 6 languages"></textarea>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="action-bar">
+        <button class="btn-scan" id="analyzeBtn" onclick="analyzeCode()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Analyze Code
+        </button>
+        <button class="ghost-btn" onclick="clearAll()">Clear</button>
+        <button class="ghost-btn" onclick="copyReport()">Copy</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: INTELLIGENCE -->
+    <div class="panel glass">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Analysis
+        </div>
+        <div class="score-header" id="scoreDisplay" style="display:none">
+          <div class="score-gauge">
+            <svg class="gauge-svg" viewBox="0 0 44 44">
+              <circle class="gauge-bg" cx="22" cy="22" r="17"></circle>
+              <circle class="gauge-fg" id="gaugeCircle" cx="22" cy="22" r="17" stroke-dasharray="106.8" stroke-dashoffset="106.8"></circle>
+            </svg>
+            <span class="score-num" id="scoreVal">-</span>
+          </div>
+          <span class="grade-pill" id="gradeBadge">-</span>
+        </div>
+      </div>
+
+      <div class="summary-bar" id="summaryBar" style="display:none">
+        <div class="summary-cell active-filter" data-sev="all" onclick="setSeverityFilter('all')">
+          <div class="count c-all" id="cnt-all">0</div><div class="label">All</div>
+        </div>
+        <div class="summary-cell" data-sev="critical" onclick="setSeverityFilter('critical')">
+          <div class="count c-red" id="cnt-critical">0</div><div class="label">Critical</div>
+        </div>
+        <div class="summary-cell" data-sev="high" onclick="setSeverityFilter('high')">
+          <div class="count c-orange" id="cnt-high">0</div><div class="label">High</div>
+        </div>
+        <div class="summary-cell" data-sev="medium" onclick="setSeverityFilter('medium')">
+          <div class="count c-yellow" id="cnt-medium">0</div><div class="label">Medium</div>
+        </div>
+        <div class="summary-cell" data-sev="low" onclick="setSeverityFilter('low')">
+          <div class="count c-green" id="cnt-low">0</div><div class="label">Low</div>
+        </div>
+      </div>
+
+      <div class="result-toolbar">
+        <div class="segmented">
+          <button class="tab-btn active" id="tabBtn-findings" onclick="switchRightTab('findings')">Findings</button>
+          <button class="tab-btn" id="tabBtn-owasp" onclick="switchRightTab('owasp')">Compliance</button>
+          <button class="tab-btn" id="tabBtn-analytics" onclick="switchRightTab('analytics')">Telemetry</button>
+        </div>
+        <div class="filter-controls" id="filterControls">
+          <input type="text" class="glass-input" id="findingSearch" placeholder="Filter CWE, type..." oninput="applyFindingsFilter()" />
+          <select class="glass-select" id="sortSelect" onchange="applyFindingsFilter()">
+            <option value="severity">Severity</option>
+            <option value="line">Line #</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-body" id="resultsBody">
+        <div id="tab-findings">
+          <div id="emptyState" class="empty-state">
+            <div class="state-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <p>Provide source code on the left and run an analysis to inspect taint paths, secrets, and CWE findings.</p>
+          </div>
+          <div id="safeState" class="safe-state" style="display:none">
+            <div class="state-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3>No Issues Detected</h3>
+            <p>No static vulnerabilities, taint flows, or exposed secrets matched in this snippet.</p>
+          </div>
+          <div id="vulnList"></div>
+        </div>
+
+        <div id="tab-owasp" style="display:none">
+          <div id="owaspBreakdown" class="empty-state" style="padding:70px 20px;"><p>Run an analysis to inspect OWASP Top 10:2021 and CWE coverage.</p></div>
+        </div>
+
+        <div id="tab-analytics" style="display:none">
+          <div id="analyticsContent"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div id="reportSection" class="glass report-panel" style="display:none;">
+    <div class="panel-header">
+      <div class="panel-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Summary &amp; Export
+      </div>
+      <div class="export-row">
+        <span id="reportTimestamp" style="font-size:11px;color:var(--text-3);margin-right:6px;"></span>
+        <button class="mini-btn" onclick="exportReport('markdown')">Markdown</button>
+        <button class="mini-btn" onclick="exportReport('json')">SARIF JSON</button>
+        <button class="mini-btn" onclick="exportReport('csv')">CSV</button>
+      </div>
+    </div>
+    <div class="report-inner">
+      <div class="report-grid" id="reportGrid"></div>
+      <div id="reportText" style="margin-top:14px; font-size:12px; color:var(--text-2); line-height:1.75;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RULES MODAL -->
+<div class="modal-backdrop" id="rulesModal" onclick="if(event.target===this) closeRulesModal()">
+  <div class="modal glass">
+    <div class="modal-head">
+      <div class="panel-title">Rule Engine &amp; Custom Patterns</div>
+      <button class="mini-btn" onclick="closeRulesModal()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="rule-form">
+        <input type="text" id="crName" placeholder="Rule name (e.g. Unsafe Subprocess)" />
+        <select id="crLang">
+          <option value="all">All Languages</option>
+          <option value="python">Python</option>
+          <option value="javascript">JS / TS</option>
+          <option value="c">C / C++</option>
+          <option value="php">PHP</option>
+          <option value="java">Java</option>
+          <option value="go">Go</option>
+        </select>
+        <input type="text" id="crPattern" placeholder="Regex pattern (e.g. shell\s*=\s*True)" />
+        <select id="crSev">
+          <option value="critical">Critical</option>
+          <option value="high" selected>High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <input type="text" id="crCwe" placeholder="CWE ID (e.g. CWE-78)" />
+        <input type="text" id="crFix" placeholder="Recommended remediation..." />
+        <button class="btn-scan full" onclick="addCustomRule()">Add Custom Rule</button>
+      </div>
+      <div id="rulesListModal"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  SECULENS VULNERABILITY RULES DATABASE (WITH CWE & OWASP)
+// ═══════════════════════════════════════════════════════════════
+const RULES = {
+  common: [
+    {
+      id: 'TLS_NO_VERIFY', type: 'Disabled TLS Certificate Verification', severity: 'high',
+      cwe: 'CWE-295', owasp: 'A02:2021 Cryptographic Failures', confidence: 'High',
+      patterns: [/verify\s*=\s*False/i, /rejectUnauthorized\s*:\s*false/i, /InsecureSkipVerify\s*:\s*true/i, /CURLOPT_SSL_VERIFYPEER\s*,\s*(false|0)/i],
+      desc: 'Disabling TLS certificate verification exposes connections to Man-in-the-Middle (MitM) interception.',
+      fix: 'Enable strict TLS certificate verification using system or pinned CA bundles.',
+      secureExample: '# Python: requests.get(url, verify=True)\n// Node.js: { rejectUnauthorized: true }'
+    },
+    {
+      id: 'PRIVATE_KEY_LIT', type: 'Embedded Private Key Material', severity: 'critical',
+      cwe: 'CWE-798', owasp: 'A07:2021 Auth Failures', confidence: 'High',
+      patterns: [/-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/],
+      desc: 'Cryptographic private key embedded directly inside source code.',
+      fix: 'Remove private keys from source code immediately, revoke/rotate the key, and load from a secrets vault.'
+    },
+    {
+      id: 'HARDCODED_CRED_GEN', type: 'Hardcoded Secret / Credential', severity: 'critical',
+      cwe: 'CWE-798', owasp: 'A07:2021 Auth Failures', confidence: 'Medium',
+      patterns: [
+        /(?:password|passwd|pwd|secret|api_?key|auth_?token|access_?token|jwt_?secret)\s*[:=]\s*["'][^"'\s]{4,}["']/i,
+        /define\s*\(\s*["'][^"']*(?:PASS|SECRET|KEY)["']\s*,\s*["'][^"']{4,}["']/i
+      ],
+      desc: 'Hardcoded credentials or API secrets can be extracted from repositories or compiled binaries.',
+      fix: 'Load credentials from environment variables or a dedicated secret manager (Vault, AWS Secrets Manager).',
+      secureExample: 'api_key = os.environ.get("API_KEY") // or process.env.API_KEY'
+    }
+  ],
+  python: [
+    {
+      id: 'SQL_INJ_PY', type: 'SQL Injection', severity: 'critical',
+      cwe: 'CWE-89', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [
+        /execute\s*\(\s*(?:f["']|["'].*(?:%s|%d|\+)|[^,)]*\+)/i,
+        /["'][^"']*(?:SELECT|INSERT|UPDATE|DELETE)\b[^"']*["']\s*(?:\+|%\s*\w|\.format\s*\()/i,
+        /f["'][^"']*(?:SELECT|INSERT|UPDATE|DELETE)\b[^"']*\{[^}]+\}/i
+      ],
+      desc: 'Dynamic SQL string construction allows attackers to alter query logic or exfiltrate database contents.',
+      fix: 'Use parameterized queries: cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))',
+      secureExample: 'cursor.execute("SELECT * FROM users WHERE username = %s", (username,))'
+    },
+    {
+      id: 'CMD_INJ_PY', type: 'OS Command Injection', severity: 'critical',
+      cwe: 'CWE-78', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/os\.system\s*\(/i, /subprocess\.(?:run|Popen|call)\s*\([^)]*shell\s*=\s*True/i, /os\.popen\s*\(/i],
+      desc: 'Executing OS commands via shell=True or os.system() enables arbitrary shell command injection.',
+      fix: 'Pass argument lists to subprocess.run([...], shell=False) and validate all inputs.',
+      autoFix: { match: /shell\s*=\s*True/gi, replace: 'shell=False', label: 'Set shell=False' },
+      secureExample: 'subprocess.run(["ls", "-la", safe_dir], shell=False, check=True)'
+    },
+    {
+      id: 'EVAL_PY', type: 'Arbitrary Code Execution (eval/exec)', severity: 'critical',
+      cwe: 'CWE-94', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\beval\s*\(/i, /\bexec\s*\(/i],
+      desc: 'eval() and exec() evaluate strings as Python code, leading to Remote Code Execution if input is untrusted.',
+      fix: 'Replace eval() with ast.literal_eval() for literals or json.loads() for structured data.',
+      autoFix: { match: /\beval\s*\(/g, replace: 'ast.literal_eval(', label: 'Use ast.literal_eval()' },
+      secureExample: 'import ast\nvalue = ast.literal_eval(safe_expr)'
+    },
+    {
+      id: 'XSS_PY', type: 'Server-Side Template / XSS Injection', severity: 'high',
+      cwe: 'CWE-79', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/render_template_string\s*\(/i, /Markup\s*\([^)]*(?:request\.|\+|f["'])/i],
+      desc: 'Rendering dynamic strings directly into templates causes SSTI or Cross-Site Scripting.',
+      fix: 'Use render_template() with static template files so Jinja2 auto-escaping protects variables.'
+    },
+    {
+      id: 'INSECURE_DESER_PY', type: 'Insecure Deserialization', severity: 'high',
+      cwe: 'CWE-502', owasp: 'A08:2021 Integrity Failures', confidence: 'High',
+      patterns: [/pickle\.loads?\s*\(/i, /marshal\.loads?\s*\(/i, /yaml\.load\s*\((?![^)]*SafeLoader)/i],
+      desc: 'Deserializing untrusted pickle/YAML payloads can execute arbitrary Python callables.',
+      fix: 'Use json.loads() or yaml.safe_load() for untrusted data.',
+      autoFix: { match: /yaml\.load\s*\(/g, replace: 'yaml.safe_load(', label: 'Use yaml.safe_load()' }
+    },
+    {
+      id: 'WEAK_HASH_PY', type: 'Weak Cryptographic Hash (MD5/SHA1)', severity: 'medium',
+      cwe: 'CWE-328', owasp: 'A02:2021 Cryptographic Failures', confidence: 'High',
+      patterns: [/hashlib\.(?:md5|sha1)\s*\(/i],
+      desc: 'MD5 and SHA-1 suffer from practical collision attacks and are unsafe for security digests or passwords.',
+      fix: 'Use hashlib.sha256() for integrity or argon2/bcrypt/pbkdf2_hmac for passwords.',
+      autoFix: { match: /hashlib\.(?:md5|sha1)\s*\(/gi, replace: 'hashlib.sha256(', label: 'Upgrade to SHA-256' }
+    },
+    {
+      id: 'OPEN_REDIRECT_PY', type: 'Open Redirect', severity: 'medium',
+      cwe: 'CWE-601', owasp: 'A01:2021 Broken Access Control', confidence: 'Medium',
+      patterns: [/redirect\s*\([^)]*request\.(?:args|form|values)/i],
+      desc: 'Unvalidated redirect targets enable phishing via trusted domain URLs.',
+      fix: 'Validate redirect targets against an allowlist of relative paths or trusted hosts.'
+    },
+    {
+      id: 'DEBUG_PY', type: 'Debug Mode Enabled', severity: 'low',
+      cwe: 'CWE-489', owasp: 'A05:2021 Security Misconfiguration', confidence: 'High',
+      patterns: [/app\.run\s*\([^)]*debug\s*=\s*True/i, /\bDEBUG\s*=\s*True\b/],
+      desc: 'Debug mode exposes interactive Werkzeug debuggers and sensitive stack traces.',
+      fix: 'Disable debug mode in production and drive it via environment config.',
+      autoFix: { match: /debug\s*=\s*True/gi, replace: 'debug=False', label: 'Set debug=False' }
+    }
+  ],
+  javascript: [
+    {
+      id: 'XSS_JS', type: 'DOM-Based XSS Sink', severity: 'critical',
+      cwe: 'CWE-79', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\.innerHTML\s*=/i, /\.outerHTML\s*=/i, /document\.write\s*\(/i, /dangerouslySetInnerHTML/i],
+      desc: 'Writing unescaped values into DOM HTML sinks allows attacker-controlled JavaScript execution.',
+      fix: 'Use textContent/innerText or sanitize HTML with DOMPurify.sanitize().',
+      autoFix: { match: /\.innerHTML\s*=/g, replace: '.textContent =', label: 'Switch to .textContent' },
+      secureExample: 'element.textContent = userInput; // or DOMPurify.sanitize(html)'
+    },
+    {
+      id: 'EVAL_JS', type: 'Code Injection (eval / Function)', severity: 'critical',
+      cwe: 'CWE-95', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\beval\s*\(/i, /new\s+Function\s*\(/i, /(?:setTimeout|setInterval)\s*\(\s*["'`]/i],
+      desc: 'Dynamic code evaluation executes arbitrary JavaScript in the page or Node.js process.',
+      fix: 'Use JSON.parse() for data parsing and pass function references to timers.'
+    },
+    {
+      id: 'SQL_INJ_JS', type: 'SQL / NoSQL Injection', severity: 'critical',
+      cwe: 'CWE-89', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/query\s*\(\s*`[^`]*\$\{/i, /`[^`]*(?:SELECT|INSERT|UPDATE|DELETE)\b[^`]*\$\{/i, /["'][^"']*SELECT\b[^"']*["']\s*\+/i],
+      desc: 'Interpolating variables into SQL query strings allows full SQL injection.',
+      fix: 'Use bound parameters: db.query("SELECT * FROM users WHERE id = ?", [id])'
+    },
+    {
+      id: 'CMD_INJ_JS', type: 'Command Injection (child_process)', severity: 'critical',
+      cwe: 'CWE-78', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/child_process\.exec(?:Sync)?\s*\(/i, /\bexec(?:Sync)?\s*\(\s*(?:`[^`]*\$\{|[^)]*\+)/i],
+      desc: 'child_process.exec invokes a subshell and is vulnerable when user input is interpolated.',
+      fix: 'Use execFile() or spawn() with an argument array and shell: false.'
+    },
+    {
+      id: 'PROTO_POLLUTION', type: 'Prototype Pollution Vector', severity: 'high',
+      cwe: 'CWE-1321', owasp: 'A03:2021 Injection', confidence: 'Medium',
+      patterns: [/\[[^\]]*__proto__[^\]]*\]/i, /\.constructor\.prototype/i, /Object\.assign\s*\(\s*\{\}\s*,\s*req\.(?:body|query)/i],
+      desc: 'Unsanitized keys like __proto__ or constructor can pollute Object.prototype across the runtime.',
+      fix: 'Reject __proto__, constructor, and prototype keys or use Map / Object.create(null).'
+    },
+    {
+      id: 'POSTMESSAGE', type: 'Wildcard postMessage Origin', severity: 'medium',
+      cwe: 'CWE-345', owasp: 'A01:2021 Broken Access Control', confidence: 'High',
+      patterns: [/\.postMessage\s*\([^,)]+,\s*["'`]\*["'`]\s*\)/i],
+      desc: 'Using "*" as targetOrigin broadcasts sensitive messages to any embedded frame or opener.',
+      fix: 'Specify the exact origin URL, e.g. window.postMessage(payload, "https://app.example.com").'
+    },
+    {
+      id: 'INSEC_RANDOM', type: 'Non-Cryptographic PRNG (Math.random)', severity: 'medium',
+      cwe: 'CWE-338', owasp: 'A02:2021 Cryptographic Failures', confidence: 'Medium',
+      patterns: [/Math\.random\s*\(\)/],
+      desc: 'Math.random() output is predictable and unsafe for session IDs, tokens, or CSRF nonces.',
+      fix: 'Use crypto.getRandomValues() in browsers or crypto.randomBytes() in Node.js.'
+    }
+  ],
+  c: [
+    {
+      id: 'BUFF_OVER', type: 'Unbounded Buffer Operation', severity: 'critical',
+      cwe: 'CWE-120', owasp: 'A06:2021 Vulnerable Components', confidence: 'High',
+      patterns: [/\bgets\s*\(/, /\bstrcpy\s*\(/, /\bstrcat\s*\(/, /\bsprintf\s*\(/, /\bscanf\s*\(\s*"%s"/],
+      desc: 'Unbounded string functions do not verify destination capacity, causing stack/heap buffer overflows.',
+      fix: 'Use bounded functions: fgets(), snprintf(), strlcpy(), or bounds-checked scanf("%63s", buf).',
+      secureExample: 'fgets(buffer, sizeof(buffer), stdin);\nsnprintf(dest, sizeof(dest), "%s", src);'
+    },
+    {
+      id: 'FORMAT_STR', type: 'Format String Vulnerability', severity: 'critical',
+      cwe: 'CWE-134', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\b(?:printf|syslog)\s*\(\s*[a-zA-Z_]\w*\s*\)/, /\bfprintf\s*\(\s*\w+\s*,\s*[a-zA-Z_]\w*\s*\)/],
+      desc: 'Passing a non-literal variable as the format string permits arbitrary memory reads and writes via %n/%x.',
+      fix: 'Always supply a static format literal: printf("%s", user_input);'
+    },
+    {
+      id: 'USE_AFTER_FREE', type: 'Dangling Pointer After free()', severity: 'critical',
+      cwe: 'CWE-416', owasp: 'A06:2021 Vulnerable Components', confidence: 'Medium',
+      patterns: [/\bfree\s*\(\s*(\w+)\s*\)\s*;(?![^\n]*\1\s*=\s*NULL)/],
+      desc: 'Calling free() without nullifying the pointer risks Use-After-Free or Double-Free exploitation.',
+      fix: 'Immediately reset freed pointers: free(ptr); ptr = NULL;'
+    },
+    {
+      id: 'INTEGER_OVER', type: 'Allocation Arithmetic Overflow Risk', severity: 'high',
+      cwe: 'CWE-190', owasp: 'A04:2021 Insecure Design', confidence: 'Medium',
+      patterns: [/(?:malloc|calloc|realloc)\s*\([^)]*[\*\+][^)]*\)/],
+      desc: 'Unchecked multiplication/addition inside allocation size expressions can wrap around and under-allocate.',
+      fix: 'Check for overflow (e.g. if (count > SIZE_MAX / elem_size)) before allocating memory.'
+    },
+    {
+      id: 'CMD_INJ_C', type: 'Shell Execution (system/popen)', severity: 'high',
+      cwe: 'CWE-78', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\bsystem\s*\(/, /\bpopen\s*\(/],
+      desc: 'system() invokes /bin/sh and executes command strings subject to shell metacharacter injection.',
+      fix: 'Use execve() / posix_spawn() with explicit argument arrays instead of a shell.'
+    },
+    {
+      id: 'RAND_C', type: 'Predictable PRNG (rand/srand)', severity: 'medium',
+      cwe: 'CWE-338', owasp: 'A02:2021 Cryptographic Failures', confidence: 'High',
+      patterns: [/\brand\s*\(\s*\)/, /\bsrand\s*\(\s*time/],
+      desc: 'Standard C rand() seeded with time(NULL) is trivially brute-forceable.',
+      fix: 'Use getrandom(), arc4random_buf(), or /dev/urandom for security-sensitive randomness.'
+    }
+  ],
+  php: [
+    {
+      id: 'SQL_INJ_PHP', type: 'SQL Injection', severity: 'critical',
+      cwe: 'CWE-89', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/(?:mysql_query|mysqli_query|->query)\s*\([^)]*\$_(?:GET|POST|REQUEST|COOKIE)/i, /["'][^"']*SELECT[^"']*["']\s*\.\s*\$/i],
+      desc: 'Superglobal input concatenated into SQL query without prepared statements.',
+      fix: 'Use PDO prepared statements: $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?"); $stmt->execute([$id]);'
+    },
+    {
+      id: 'XSS_PHP', type: 'Reflected XSS', severity: 'critical',
+      cwe: 'CWE-79', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\b(?:echo|print)\b[^;]*\$_(?:GET|POST|REQUEST|COOKIE)/i],
+      desc: 'Directly echoing request parameters outputs raw HTML/JS to the browser.',
+      fix: 'Escape output with htmlspecialchars($val, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8").'
+    },
+    {
+      id: 'CMD_INJECT_PHP', type: 'OS Command Injection', severity: 'critical',
+      cwe: 'CWE-78', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\b(?:exec|system|shell_exec|passthru|proc_open)\s*\([^)]*\$/i],
+      desc: 'Passing PHP variables into OS command functions allows arbitrary shell execution.',
+      fix: 'Avoid shell execution or sanitize arguments with escapeshellarg().'
+    },
+    {
+      id: 'FILE_INCL_PHP', type: 'Local/Remote File Inclusion (LFI/RFI)', severity: 'critical',
+      cwe: 'CWE-98', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\b(?:include|require|include_once|require_once)\s*\(?\s*\$_(?:GET|POST|REQUEST)/i],
+      desc: 'Dynamic file inclusion with request data enables arbitrary file disclosure or RCE.',
+      fix: 'Map user input through a strict static allowlist of permitted template names.'
+    }
+  ],
+  java: [
+    {
+      id: 'SQL_INJ_JAVA', type: 'JDBC SQL Injection', severity: 'critical',
+      cwe: 'CWE-89', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/execute(?:Query|Update)?\s*\([^)]*\+/i, /["'][^"']*SELECT\b[^"']*["']\s*\+/i],
+      desc: 'Concatenating strings in Statement.executeQuery() permits SQL injection.',
+      fix: 'Use PreparedStatement with ? placeholders.'
+    },
+    {
+      id: 'DESER_JAVA', type: 'Insecure Object Deserialization', severity: 'critical',
+      cwe: 'CWE-502', owasp: 'A08:2021 Integrity Failures', confidence: 'High',
+      patterns: [/\bObjectInputStream\b/, /\.readObject\s*\(\s*\)/],
+      desc: 'Deserializing untrusted Java streams can trigger gadget-chain Remote Code Execution.',
+      fix: 'Use JSON/Protobuf or apply an ObjectInputFilter (JEP 290) allowlist.'
+    },
+    {
+      id: 'XXE_JAVA', type: 'XML External Entity (XXE) Risk', severity: 'high',
+      cwe: 'CWE-611', owasp: 'A05:2021 Security Misconfiguration', confidence: 'Medium',
+      patterns: [/DocumentBuilderFactory\.newInstance\s*\(/, /SAXParserFactory\.newInstance\s*\(/],
+      desc: 'Default Java XML parsers may resolve external entities unless explicitly hardened.',
+      fix: 'Disable DOCTYPE declarations via setFeature("http://apache.org/xml/features/disallow-doctype-decl", true).'
+    },
+    {
+      id: 'WEAK_CRYPTO_JAVA', type: 'Deprecated Cipher / Hash', severity: 'high',
+      cwe: 'CWE-327', owasp: 'A02:2021 Cryptographic Failures', confidence: 'High',
+      patterns: [/MessageDigest\.getInstance\s*\(\s*["'](?:MD5|SHA-1)["']\)/i, /Cipher\.getInstance\s*\(\s*["'](?:DES|AES\/ECB|RC4)/i],
+      desc: 'MD5, SHA-1, DES, and ECB mode are cryptographically weak.',
+      fix: 'Use SHA-256/SHA-3 for hashing and AES/GCM/NoPadding for symmetric encryption.'
+    }
+  ],
+  go: [
+    {
+      id: 'SQL_INJ_GO', type: 'SQL Injection', severity: 'critical',
+      cwe: 'CWE-89', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/\.(?:Query|Exec)\s*\(\s*(?:fmt\.Sprintf|[^,)]*\+)/i],
+      desc: 'Using fmt.Sprintf or concatenation in db.Query/db.Exec enables SQL injection.',
+      fix: 'Pass placeholders directly: db.Query("SELECT * FROM users WHERE id = $1", id)'
+    },
+    {
+      id: 'CMD_INJ_GO', type: 'OS Command Injection', severity: 'critical',
+      cwe: 'CWE-78', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/exec\.Command\s*\(\s*["'](?:sh|bash|cmd)["']\s*,\s*["']-c["']/i],
+      desc: 'Invoking sh -c with dynamic command strings exposes Go services to shell injection.',
+      fix: 'Pass binary and arguments separately: exec.Command("ls", "-la", safePath)'
+    },
+    {
+      id: 'XSS_GO', type: 'Unescaped HTML Template Output', severity: 'high',
+      cwe: 'CWE-79', owasp: 'A03:2021 Injection', confidence: 'High',
+      patterns: [/template\.HTML\s*\(/, /"text\/template"/],
+      desc: 'text/template and template.HTML() bypass contextual HTML escaping.',
+      fix: 'Use html/template and avoid casting untrusted strings to template.HTML.'
+    },
+    {
+      id: 'WEAK_RAND_GO', type: 'Non-Cryptographic math/rand', severity: 'medium',
+      cwe: 'CWE-338', owasp: 'A02:2021 Cryptographic Failures', confidence: 'Medium',
+      patterns: [/"math\/rand"/],
+      desc: 'math/rand is deterministic and unsuitable for tokens, keys, or nonces.',
+      fix: 'Import "crypto/rand" for security-sensitive randomness.'
+    }
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  TAINT-FLOW TRACKING ENGINE (SOURCE -> PROPAGATE -> SINK)
+// ═══════════════════════════════════════════════════════════════
+const TAINT_CONFIG = {
+  python: {
+    sourceAssign: /^\s*([a-zA-Z_]\w*)\s*=\s*(.*(?:request\.(?:args|form|json|values|data|headers)|input\s*\(|sys\.argv).*)$/,
+    assign: /^\s*([a-zA-Z_]\w*)\s*=\s*(.+)$/,
+    sanitizer: /\b(?:escape|int|float|shlex\.quote|bleach\.clean|ast\.literal_eval)\s*\(/,
+    sinks: [
+      { regex: /\b(?:cursor\.)?execute\s*\(([^)]+)\)/, name: 'SQL Execute Sink', cwe: 'CWE-89', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Use parameterized query placeholders instead of tainted string interpolation.' },
+      { regex: /\b(?:eval|exec)\s*\(([^)]+)\)/, name: 'Code Execution Sink', cwe: 'CWE-94', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Never flow tainted input into eval()/exec().' },
+      { regex: /\b(?:os\.system|subprocess\.\w+)\s*\(([^)]+)\)/, name: 'OS Command Sink', cwe: 'CWE-78', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Pass fixed arg arrays with shell=False and validate input.' },
+      { regex: /\b(?:open|render_template_string)\s*\(([^)]+)\)/, name: 'Path / Template Sink', cwe: 'CWE-22', owasp: 'A01:2021 Broken Access Control', sev: 'high', fix: 'Canonicalize paths against a base directory or use static templates.' }
+    ]
+  },
+  javascript: {
+    sourceAssign: /^\s*(?:const|let|var)?\s*([a-zA-Z_$][\w$]*)\s*=\s*(.*(?:req\.(?:query|body|params|headers)|location\.(?:search|hash|href)|URLSearchParams|prompt\s*\().*)$/,
+    assign: /^\s*(?:const|let|var)?\s*([a-zA-Z_$][\w$]*)\s*=\s*(.+)$/,
+    sanitizer: /\b(?:DOMPurify\.sanitize|encodeURIComponent|parseInt|Number|escapeHtml)\s*\(/,
+    sinks: [
+      { regex: /\.innerHTML\s*=\s*([^;]+)/, name: 'DOM innerHTML Sink', cwe: 'CWE-79', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Assign via .textContent or sanitize with DOMPurify.' },
+      { regex: /\b(?:db\.)?query\s*\(([^)]+)\)/, name: 'Database Query Sink', cwe: 'CWE-89', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Use parameterized query binding (? or $1).' },
+      { regex: /\b(?:eval|exec|execSync)\s*\(([^)]+)\)/, name: 'Code / Command Sink', cwe: 'CWE-95', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Avoid eval/exec on tainted variables.' }
+    ]
+  },
+  php: {
+    sourceAssign: /^\s*(\$[a-zA-Z_]\w*)\s*=\s*(.*\$_(?:GET|POST|REQUEST|COOKIE).*)$/,
+    assign: /^\s*(\$[a-zA-Z_]\w*)\s*=\s*(.+)$/,
+    sanitizer: /\b(?:htmlspecialchars|intval|escapeshellarg|filter_var)\s*\(/,
+    sinks: [
+      { regex: /\b(?:mysql_query|mysqli_query|->query)\s*\(([^)]+)\)/, name: 'SQL Query Sink', cwe: 'CWE-89', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Bind parameters via PDO prepared statements.' },
+      { regex: /\b(?:system|exec|shell_exec|passthru)\s*\(([^)]+)\)/, name: 'Shell Command Sink', cwe: 'CWE-78', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Escape arguments with escapeshellarg() or remove shell invocation.' },
+      { regex: /\b(?:include|require|include_once|require_once)\s*\(?([^;)]+)/, name: 'File Inclusion Sink', cwe: 'CWE-98', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Restrict included paths to an explicit allowlist.' },
+      { regex: /\b(?:echo|print)\s+([^;]+)/, name: 'HTML Output Sink', cwe: 'CWE-79', owasp: 'A03:2021 Injection', sev: 'high', fix: 'Encode output with htmlspecialchars(..., ENT_QUOTES, "UTF-8").' }
+    ]
+  },
+  java: {
+    sourceAssign: /^\s*(?:String|var)?\s*([a-zA-Z_]\w*)\s*=\s*(.*(?:getParameter|getHeader|args\[).*)$/,
+    assign: /^\s*(?:String|var)?\s*([a-zA-Z_]\w*)\s*=\s*(.+)$/,
+    sanitizer: /\b(?:Encode\.forHtml|Integer\.parseInt|PreparedStatement)\b/,
+    sinks: [
+      { regex: /\.execute(?:Query|Update)?\s*\(([^)]+)\)/, name: 'JDBC Execute Sink', cwe: 'CWE-89', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Use PreparedStatement with bound parameters.' },
+      { regex: /Runtime\.getRuntime\(\)\.exec\s*\(([^)]+)\)/, name: 'OS Command Sink', cwe: 'CWE-78', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Use ProcessBuilder with fixed commands and validated arguments.' }
+    ]
+  },
+  c: {
+    sourceAssign: /^\s*(?:char\s*\*|const\s+char\s*\*)?\s*([a-zA-Z_]\w*)\s*=\s*(.*(?:argv\[|getenv\s*\().*)$/,
+    assign: /^\s*(?:char\s*\*|int)?\s*([a-zA-Z_]\w*)\s*=\s*(.+)$/,
+    sanitizer: /\b(?:strnlen|snprintf)\b/,
+    sinks: [
+      { regex: /\b(?:strcpy|strcat|sprintf)\s*\(([^)]+)\)/, name: 'Unsafe Memory Copy Sink', cwe: 'CWE-120', owasp: 'A06:2021 Vulnerable Components', sev: 'critical', fix: 'Use bounded strncpy/snprintf with explicit buffer sizes.' },
+      { regex: /\bsystem\s*\(([^)]+)\)/, name: 'Shell Execution Sink', cwe: 'CWE-78', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Avoid system() on external strings; use execve().' }
+    ]
+  },
+  go: {
+    sourceAssign: /^\s*([a-zA-Z_]\w*)\s*:?=\s*(.*(?:r\.URL\.Query|r\.FormValue|os\.Args).*)$/,
+    assign: /^\s*([a-zA-Z_]\w*)\s*:?=\s*(.+)$/,
+    sanitizer: /\b(?:strconv\.Atoi|html\.EscapeString|filepath\.Base)\s*\(/,
+    sinks: [
+      { regex: /\.(?:Query|Exec)\s*\(([^)]+)\)/, name: 'SQL Query Sink', cwe: 'CWE-89', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Use parameterized SQL queries ($1, ?).' },
+      { regex: /exec\.Command\s*\(([^)]+)\)/, name: 'Command Exec Sink', cwe: 'CWE-78', owasp: 'A03:2021 Injection', sev: 'critical', fix: 'Avoid passing tainted strings to sh -c.' }
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  SAMPLE VULNERABLE SNIPPETS
+// ═══════════════════════════════════════════════════════════════
+const SAMPLES = {
+  python: [
+    {
+      name: 'SQLi & Secrets',
+      code: `import sqlite3, os
+from flask import request
+
+# Hardcoded token & high-entropy key
+AWS_ACCESS = "${'AKIA'}IOSFODNN7EXAMPLE"
+api_key = "${'sk_live_'}99aBcDeFgHiJkLmNoPqRsTuVwXyZ"
+
+def get_user():
+    username = request.args.get("user")
+    query = "SELECT * FROM users WHERE name = '" + username + "'"
+    conn = sqlite3.connect("users.db")
+    cursor = conn.cursor()
+    cursor.execute(query)
+    return cursor.fetchone()
+
+app.run(debug=True)`
+    },
+    {
+      name: 'RCE & TLS',
+      code: `import subprocess, yaml, hashlib, requests
+
+def run_task(user_cmd):
+    cmd = "ping -c 1 " + user_cmd
+    subprocess.run(cmd, shell=True)
+    cfg = yaml.load(open("config.yml"))
+    digest = hashlib.md5(user_cmd.encode()).hexdigest()
+    res = requests.get("https://internal.api/data", verify=False)
+    return eval(user_cmd)`
+    }
+  ],
+  javascript: [
+    {
+      name: 'DOM XSS & Token',
+      code: `const userInput = new URLSearchParams(location.search).get("q");
+const html = "<div class='card'>" + userInput + "</div>";
+document.getElementById("results").innerHTML = html;
+
+const token = Math.random().toString(36).slice(2);
+const ghpToken = "${'ghp_'}a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8";
+window.parent.postMessage({ token }, "*");
+eval(userInput);`
+    },
+    {
+      name: 'Node SQLi',
+      code: `app.post("/profile", async (req, res) => {
+  const id = req.query.id;
+  const sql = \`SELECT * FROM accounts WHERE id = \${id}\`;
+  const rows = await db.query(sql);
+  const merged = Object.assign({}, req.body);
+  res.json(rows);
+});`
+    }
+  ],
+  c: [
+    {
+      name: 'Buffer & UAF',
+      code: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void handle(int argc, char **argv) {
+    char buf[64];
+    char *input = argv[1];
+    gets(buf);
+    strcpy(buf, input);
+    printf(input);
+    char *tmp = malloc(argc * 128);
+    free(tmp);
+    srand(time(NULL));
+}`
+    }
+  ],
+  php: [
+    {
+      name: 'SQLi & LFI',
+      code: `<?php
+$id = $_GET['id'];
+$sql = "SELECT * FROM users WHERE id = " . $id;
+$res = mysqli_query($conn, $sql);
+
+$page = $_GET['page'];
+include($page . ".php");
+
+$host = $_POST['host'];
+system("ping -c 2 " . $host);
+echo "Hello " . $_GET['name'];
+?>`
+    }
+  ],
+  java: [
+    {
+      name: 'JDBC & Deser',
+      code: `import java.sql.*;
+import java.io.*;
+import java.security.MessageDigest;
+
+public class UserController {
+    String password = "prod_db_password_99";
+    public void fetch(HttpServletRequest req, Connection conn) throws Exception {
+        String name = req.getParameter("name");
+        String q = "SELECT * FROM users WHERE name = '" + name + "'";
+        conn.createStatement().executeQuery(q);
+        MessageDigest.getInstance("MD5");
+        ObjectInputStream ois = new ObjectInputStream(req.getInputStream());
+        ois.readObject();
+    }
+}`
+    }
+  ],
+  go: [
+    {
+      name: 'SQLi & Exec',
+      code: `package main
+import (
+    "database/sql"
+    "fmt"
+    "math/rand"
+    "net/http"
+    "os/exec"
+)
+func handler(db *sql.DB, r *http.Request) {
+    id := r.URL.Query().Get("id")
+    q := fmt.Sprintf("SELECT * FROM items WHERE id = %s", id)
+    db.Query(q)
+    exec.Command("sh", "-c", "ls "+id).Run()
+    _ = rand.Intn(100)
+}`
+    }
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+let currentLang = 'python';
+let effectiveLang = 'python';
+let lastResults = [];
+let lastMetrics = null;
+let activeSevFilter = 'all';
+let activeRightTab = 'findings';
+let customRules = [];
+let disabledRuleIds = new Set();
+let scanHistory = [];
+let focusedLine = null;
+
+try {
+  scanHistory = JSON.parse(localStorage.getItem('seculens_history') || '[]');
+  customRules = JSON.parse(localStorage.getItem('seculens_custom_rules') || '[]');
+} catch (_) {
+  scanHistory = [];
+  customRules = [];
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  EDITOR & LANGUAGE HANDLING
+// ═══════════════════════════════════════════════════════════════
+const codeInput = document.getElementById('codeInput');
+const lineGutter = document.getElementById('lineGutter');
+const editorDropZone = document.getElementById('editorDropZone');
+
+codeInput.addEventListener('input', () => {
+  updateEditorMeta();
+  if (currentLang === 'auto') updateDetectedBadge();
+  renderGutter();
+});
+codeInput.addEventListener('scroll', () => {
+  lineGutter.scrollTop = codeInput.scrollTop;
+});
+codeInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = codeInput.selectionStart;
+    const end = codeInput.selectionEnd;
+    codeInput.value = codeInput.value.substring(0, s) + '  ' + codeInput.value.substring(end);
+    codeInput.selectionStart = codeInput.selectionEnd = s + 2;
+    updateEditorMeta();
+    renderGutter();
+  } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    analyzeCode();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeRulesModal();
+});
+
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  if (e.target.files?.[0]) loadFile(e.target.files[0]);
+});
+editorDropZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  editorDropZone.classList.add('drag-over');
+});
+editorDropZone.addEventListener('dragleave', () => editorDropZone.classList.remove('drag-over'));
+editorDropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  editorDropZone.classList.remove('drag-over');
+  if (e.dataTransfer.files?.[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+function loadFile(file) {
+  const extMap = { py: 'python', js: 'javascript', ts: 'javascript', jsx: 'javascript', tsx: 'javascript', c: 'c', cpp: 'c', h: 'c', hpp: 'c', php: 'php', java: 'java', go: 'go' };
+  const ext = file.name.split('.').pop().toLowerCase();
+  const reader = new FileReader();
+  reader.onload = () => {
+    codeInput.value = reader.result;
+    if (extMap[ext]) {
+      const btn = document.querySelector(`.lang-btn[data-lang="${extMap[ext]}"]`);
+      if (btn) setLang(btn, extMap[ext]);
+    } else {
+      const btn = document.querySelector(`.lang-btn[data-lang="auto"]`);
+      if (btn) setLang(btn, 'auto');
+    }
+    updateEditorMeta();
+    renderGutter();
+    showToast(`Loaded ${file.name}`);
+  };
+  reader.readAsText(file);
+}
+
+function setLang(btn, lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLang = lang;
+  updateDetectedBadge();
+  renderSamples();
+}
+
+function detectLanguage(code) {
+  if (/<\?php|\$_GET|\$_POST|\bmysqli_query\b/.test(code)) return 'php';
+  if (/#include\s*<|printf\s*\(|malloc\s*\(|strcpy\s*\(/.test(code)) return 'c';
+  if (/package\s+main\b|func\s+\w+\(|fmt\.Sprintf|:=/.test(code)) return 'go';
+  if (/public\s+class\b|System\.out\.|PreparedStatement|import\s+java\./.test(code)) return 'java';
+  if (/\bdef\s+\w+\s*\(|import\s+\w+|from\s+\w+\s+import\b|app\.run\(/.test(code)) return 'python';
+  if (/\bconst\s+|\blet\s+|=>|document\.|require\s*\(|app\.(get|post)\(/.test(code)) return 'javascript';
+  return 'python';
+}
+
+function updateDetectedBadge() {
+  effectiveLang = currentLang === 'auto' ? detectLanguage(codeInput.value) : currentLang;
+  const labelMap = { python: 'Python', javascript: 'JS / TS', c: 'C / C++', php: 'PHP', java: 'Java', go: 'Go' };
+  document.getElementById('detectedLangTag').textContent =
+    (currentLang === 'auto' ? 'Auto · ' : '') + (labelMap[effectiveLang] || effectiveLang);
+}
+
+function renderSamples() {
+  const targetLang = currentLang === 'auto' ? 'python' : currentLang;
+  const chips = document.getElementById('sampleChips');
+  const samples = SAMPLES[targetLang] || [];
+  chips.innerHTML = samples.map((s, i) =>
+    `<div class="sample-chip" onclick="loadSample('${targetLang}', ${i})">${escHtml(s.name)}</div>`
+  ).join('');
+}
+
+function loadSample(lang, i) {
+  const code = SAMPLES[lang]?.[i]?.code || '';
+  codeInput.value = code;
+  focusedLine = null;
+  lastResults = [];
+  updateEditorMeta();
+  updateDetectedBadge();
+  renderGutter();
+  showToast(`Loaded preset: ${SAMPLES[lang][i].name}`);
+}
+
+function updateEditorMeta() {
+  const val = codeInput.value;
+  const lines = val ? val.split('\n').length : 0;
+  document.getElementById('lineCount').textContent = `${lines}L · ${val.length}C`;
+}
+
+function renderGutter() {
+  const lines = codeInput.value.split('\n');
+  const sevRank = { critical: 0, high: 1, medium: 2, low: 3 };
+  const lineSev = {};
+  lastResults.forEach(r => {
+    if (!lineSev[r.lineNum] || sevRank[r.severity] < sevRank[lineSev[r.lineNum]]) {
+      lineSev[r.lineNum] = r.severity;
+    }
+  });
+  const dotColors = { critical: '#f87171', high: '#fb923c', medium: '#fbbf24', low: '#34d399' };
+  let html = '';
+  for (let i = 1; i <= lines.length; i++) {
+    const s = lineSev[i];
+    const cls = (s ? `vuln-${s} ` : '') + (focusedLine === i ? 'active-focus' : '');
+    const dot = s ? `<span class="gutter-dot" style="background:${dotColors[s]}"></span>` : '';
+    html += `<div class="gutter-line ${cls}">${dot}<span>${i}</span></div>`;
+  }
+  lineGutter.innerHTML = html;
+}
+
+function jumpToLine(lineNum) {
+  focusedLine = lineNum;
+  renderGutter();
+  const lines = codeInput.value.split('\n');
+  let charPos = 0;
+  for (let i = 0; i < Math.min(lineNum - 1, lines.length); i++) charPos += lines[i].length + 1;
+  const lineLen = (lines[lineNum - 1] || '').length;
+  codeInput.focus();
+  codeInput.setSelectionRange(charPos, charPos + lineLen);
+  const targetScroll = Math.max(0, (lineNum - 5) * 21);
+  codeInput.scrollTop = targetScroll;
+  lineGutter.scrollTop = targetScroll;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MULTI-PASS SECURITY ANALYSIS ENGINE
+// ═══════════════════════════════════════════════════════════════
+function shannonEntropy(str) {
+  const len = str.length;
+  if (!len) return 0;
+  const freq = {};
+  for (let i = 0; i < len; i++) freq[str[i]] = (freq[str[i]] || 0) + 1;
+  let ent = 0;
+  for (const k in freq) {
+    const p = freq[k] / len;
+    ent -= p * Math.log2(p);
+  }
+  return ent;
+}
+
+function stripBlockComments(lines, lang) {
+  let inBlock = false;
+  return lines.map(raw => {
+    const trimmed = raw.trim();
+    if (lang === 'python') {
+      if (trimmed.startsWith('#')) return '';
+      return raw;
+    }
+    if (inBlock) {
+      const endIdx = raw.indexOf('*/');
+      if (endIdx !== -1) { inBlock = false; return raw.slice(endIdx + 2); }
+      return '';
+    }
+    if (trimmed.startsWith('//') || (lang === 'php' && trimmed.startsWith('#'))) return '';
+    const startIdx = raw.indexOf('/*');
+    if (startIdx !== -1) {
+      const endIdx = raw.indexOf('*/', startIdx + 2);
+      if (endIdx === -1) { inBlock = true; return raw.slice(0, startIdx); }
+      return raw.slice(0, startIdx) + raw.slice(endIdx + 2);
+    }
+    return raw;
+  });
+}
+
+function scanSecretsByEntropy(cleanLines) {
+  const findings = [];
+  const tokenSigs = [
+    { name: 'AWS Access Key ID', re: /\bAKIA[0-9A-Z]{16}\b/, sev: 'critical' },
+    { name: 'GitHub Personal Access Token', re: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/, sev: 'critical' },
+    { name: 'Google API Key', re: /\bAIza[0-9A-Za-z\-_]{20,}\b/, sev: 'critical' },
+    { name: 'Stripe / OpenAI Secret Key', re: /\b(?:sk|rk)_(?:live|test)_[0-9a-zA-Z]{16,}\b|\bsk-[A-Za-z0-9]{20,}\b/, sev: 'critical' },
+    { name: 'JWT Bearer Token', re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/, sev: 'high' }
+  ];
+
+  cleanLines.forEach((line, idx) => {
+    for (const sig of tokenSigs) {
+      if (sig.re.test(line)) {
+        findings.push({
+          id: 'SECRET_SIG_' + sig.name.replace(/\s+/g, '_'),
+          type: `Exposed ${sig.name}`,
+          severity: sig.sev,
+          cwe: 'CWE-798',
+          owasp: 'A07:2021 Auth Failures',
+          confidence: 'High',
+          desc: `Detected a live-format ${sig.name} literal embedded in source code.`,
+          fix: 'Revoke this token immediately and inject it via environment variables or a secret manager.',
+          lineNum: idx + 1,
+          lineText: line.trim().slice(0, 95)
+        });
+        return;
+      }
+    }
+
+    const strMatches = line.matchAll(/["']([A-Za-z0-9+/=_\-!@#$%^&*]{18,80})["']/g);
+    for (const m of strMatches) {
+      const lit = m[1];
+      if (/^(https?:|\/|SELECT|INSERT|UPDATE|DELETE|application\/)/i.test(lit)) continue;
+      if (!/[a-z]/.test(lit) || !/[A-Z0-9]/.test(lit)) continue;
+      const ent = shannonEntropy(lit);
+      if (ent >= 3.85) {
+        findings.push({
+          id: 'HIGH_ENTROPY_SECRET',
+          type: `High-Entropy Secret Literal (H=${ent.toFixed(2)})`,
+          severity: 'high',
+          cwe: 'CWE-798',
+          owasp: 'A07:2021 Auth Failures',
+          confidence: 'Medium',
+          desc: `String literal exhibits high Shannon entropy (${ent.toFixed(2)} bits/char), strongly indicative of an API secret or cryptographic key.`,
+          fix: 'Move high-entropy keys out of source control into runtime configuration.',
+          lineNum: idx + 1,
+          lineText: line.trim().slice(0, 95)
+        });
+      }
+    }
+  });
+  return findings;
+}
+
+function runTaintAnalysis(cleanLines, lang) {
+  const cfg = TAINT_CONFIG[lang];
+  if (!cfg) return [];
+  const tainted = new Map();
+  const findings = [];
+
+  cleanLines.forEach((line, idx) => {
+    const lineNum = idx + 1;
+    const trimmed = line.trim();
+    if (!trimmed) return;
+
+    const srcMatch = line.match(cfg.sourceAssign);
+    if (srcMatch) {
+      const v = srcMatch[1];
+      if (!cfg.sanitizer.test(srcMatch[2])) {
+        tainted.set(v, [{ line: lineNum, role: 'Source', code: trimmed.slice(0, 72) }]);
+      }
+    } else {
+      const assignMatch = line.match(cfg.assign);
+      if (assignMatch) {
+        const lhs = assignMatch[1];
+        const rhs = assignMatch[2];
+        if (cfg.sanitizer.test(rhs)) {
+          tainted.delete(lhs);
+        } else {
+          for (const [tv, trace] of tainted.entries()) {
+            const escVar = tv.replace(/\$/g, '\\$');
+            const varRe = new RegExp(`(?:^|[^\\w$])${escVar}(?:$|[^\\w$])`);
+            if (varRe.test(rhs) && lhs !== tv) {
+              tainted.set(lhs, [...trace, { line: lineNum, role: 'Propagate', code: trimmed.slice(0, 72) }]);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    for (const sink of cfg.sinks) {
+      const sMatch = line.match(sink.regex);
+      if (!sMatch) continue;
+      const argExpr = sMatch[1] || line;
+      if (cfg.sanitizer.test(argExpr)) continue;
+
+      for (const [tv, trace] of tainted.entries()) {
+        const escVar = tv.replace(/\$/g, '\\$');
+        const varRe = new RegExp(`(?:^|[^\\w$])${escVar}(?:$|[^\\w$])`);
+        if (varRe.test(argExpr)) {
+          const fullTrace = [...trace, { line: lineNum, role: 'Sink', code: trimmed.slice(0, 72) }];
+          findings.push({
+            id: `TAINT_${sink.cwe}_${tv}_${lineNum}`,
+            type: `Taint Flow · ${sink.name}`,
+            severity: sink.sev,
+            cwe: sink.cwe,
+            owasp: sink.owasp,
+            confidence: 'High',
+            isTaint: true,
+            taintVar: tv,
+            trace: fullTrace,
+            desc: `Untrusted input in '${tv}' flows across ${fullTrace.length} step(s) into ${sink.name} without sanitization.`,
+            fix: sink.fix,
+            lineNum,
+            lineText: trimmed.slice(0, 95)
+          });
+          break;
+        }
+      }
+    }
+  });
+  return findings;
+}
+
+function computeMetrics(rawLines, cleanLines, lang) {
+  let blank = 0, comment = 0, code = 0, complexity = 1;
+  const branchRe = /\b(?:if|elif|else if|for|while|case|catch|&&|\|\||\?)\b/g;
+  rawLines.forEach((raw, i) => {
+    if (!raw.trim()) blank++;
+    else if (!cleanLines[i].trim()) comment++;
+    else {
+      code++;
+      const matches = cleanLines[i].match(branchRe);
+      if (matches) complexity += matches.length;
+    }
+  });
+  return { total: rawLines.length, code, comment, blank, complexity, lang };
+}
+
+function scan(code, lang) {
+  const rawLines = code.split('\n');
+  const cleanLines = stripBlockComments(rawLines, lang);
+  const findings = [];
+
+  const activeCustom = customRules
+    .filter(r => r.lang === 'all' || r.lang === lang)
+    .map(r => ({
+      id: r.id, type: r.name, severity: r.severity, cwe: r.cwe || 'CWE-Custom',
+      owasp: 'Custom Policy', confidence: 'Custom',
+      patterns: [new RegExp(r.pattern, 'i')],
+      desc: `Matched custom SecuLens policy rule (${r.pattern}).`,
+      fix: r.fix || 'Review line against your custom security policy.'
+    }));
+
+  const ruleSet = [...(RULES.common || []), ...(RULES[lang] || []), ...activeCustom]
+    .filter(r => !disabledRuleIds.has(r.id));
+
+  ruleSet.forEach(rule => {
+    rule.patterns.forEach(pattern => {
+      cleanLines.forEach((line, idx) => {
+        if (!line.trim()) return;
+        if (pattern.test(line)) {
+          if (!findings.find(f => f.id === rule.id && Math.abs(f.lineNum - (idx + 1)) < 2)) {
+            findings.push({
+              id: rule.id,
+              type: rule.type,
+              severity: rule.severity,
+              cwe: rule.cwe,
+              owasp: rule.owasp,
+              confidence: rule.confidence,
+              desc: rule.desc,
+              fix: rule.fix,
+              secureExample: rule.secureExample || null,
+              autoFix: rule.autoFix || null,
+              lineNum: idx + 1,
+              lineText: rawLines[idx].trim().slice(0, 95)
+            });
+          }
+        }
+      });
+    });
+  });
+
+  findings.push(...runTaintAnalysis(cleanLines, lang));
+
+  const secretFindings = scanSecretsByEntropy(cleanLines);
+  secretFindings.forEach(sf => {
+    if (!findings.find(f => f.lineNum === sf.lineNum && f.cwe === 'CWE-798')) {
+      findings.push(sf);
+    }
+  });
+
+  const order = { critical: 0, high: 1, medium: 2, low: 3 };
+  findings.sort((a, b) => order[a.severity] - order[b.severity] || a.lineNum - b.lineNum);
+
+  const metrics = computeMetrics(rawLines, cleanLines, lang);
+  return { findings, metrics };
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SCAN EXECUTION & RENDERING
+// ═══════════════════════════════════════════════════════════════
+function analyzeCode() {
+  const code = codeInput.value;
+  if (!code.trim()) { showToast('Paste or open source code first.'); return; }
+
+  updateDetectedBadge();
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="scanning">Analyzing...</span>';
+
+  const fill = document.getElementById('progressFill');
+  fill.style.width = '40%';
+
+  setTimeout(() => {
+    fill.style.width = '90%';
+    const { findings, metrics } = scan(code, effectiveLang);
+    lastResults = findings;
+    lastMetrics = metrics;
+    focusedLine = null;
+
+    const score = computeScore(findings);
+    recordHistory(effectiveLang, findings.length, score);
+    renderDashboard(findings, metrics, score);
+    renderGutter();
+
+    fill.style.width = '100%';
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Analyze Code';
+    setTimeout(() => fill.style.width = '0%', 450);
+  }, 280);
+}
+
+function computeScore(results) {
+  const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+  results.forEach(r => counts[r.severity]++);
+  const penalty = counts.critical * 22 + counts.high * 12 + counts.medium * 6 + counts.low * 2;
+  return Math.max(0, Math.min(100, 100 - penalty));
+}
+
+function getGrade(score) {
+  if (score >= 95) return ['A+', '#34d399'];
+  if (score >= 85) return ['A', '#34d399'];
+  if (score >= 70) return ['B', '#fbbf24'];
+  if (score >= 50) return ['C', '#fb923c'];
+  if (score >= 30) return ['D', '#f87171'];
+  return ['F', '#f87171'];
+}
+
+function renderDashboard(results, metrics, score) {
+  const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+  results.forEach(r => counts[r.severity]++);
+
+  document.getElementById('cnt-all').textContent = results.length;
+  document.getElementById('cnt-critical').textContent = counts.critical;
+  document.getElementById('cnt-high').textContent = counts.high;
+  document.getElementById('cnt-medium').textContent = counts.medium;
+  document.getElementById('cnt-low').textContent = counts.low;
+
+  document.getElementById('summaryBar').style.display = 'grid';
+  document.getElementById('scoreDisplay').style.display = 'flex';
+
+  const [grade, color] = getGrade(score);
+  const circumference = 106.8;
+  const gaugeCircle = document.getElementById('gaugeCircle');
+  gaugeCircle.style.stroke = color;
+  gaugeCircle.style.strokeDashoffset = circumference - (score / 100) * circumference;
+
+  const scoreEl = document.getElementById('scoreVal');
+  scoreEl.textContent = `${score}`;
+  scoreEl.style.color = color;
+
+  const gradeBadge = document.getElementById('gradeBadge');
+  gradeBadge.textContent = grade;
+  gradeBadge.style.color = color;
+
+  applyFindingsFilter();
+  renderOwaspBreakdown(results);
+  renderAnalytics(metrics, results);
+  renderExecutiveReport(results, metrics, score, grade, color);
+}
+
+function setSeverityFilter(sev) {
+  activeSevFilter = sev;
+  document.querySelectorAll('.summary-cell').forEach(c => {
+    c.classList.toggle('active-filter', c.dataset.sev === sev);
+  });
+  switchRightTab('findings');
+  applyFindingsFilter();
+}
+
+function applyFindingsFilter() {
+  const empty = document.getElementById('emptyState');
+  const safe = document.getElementById('safeState');
+  const list = document.getElementById('vulnList');
+
+  if (!lastMetrics) {
+    empty.style.display = 'block';
+    safe.style.display = 'none';
+    list.innerHTML = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+  if (lastResults.length === 0) {
+    safe.style.display = 'block';
+    list.innerHTML = '';
+    return;
+  }
+  safe.style.display = 'none';
+
+  const q = (document.getElementById('findingSearch').value || '').trim().toLowerCase();
+  const sortBy = document.getElementById('sortSelect').value;
+  const order = { critical: 0, high: 1, medium: 2, low: 3 };
+
+  let filtered = lastResults.filter(v => {
+    if (activeSevFilter !== 'all' && v.severity !== activeSevFilter) return false;
+    if (q) {
+      const hay = `${v.type} ${v.cwe} ${v.owasp} ${v.desc} line ${v.lineNum}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortBy === 'line') filtered.sort((a, b) => a.lineNum - b.lineNum);
+  else filtered.sort((a, b) => order[a.severity] - order[b.severity] || a.lineNum - b.lineNum);
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state" style="padding:60px 20px;"><p>No findings match the current filter.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map((v, idx) => {
+    const traceHtml = v.isTaint && v.trace ? `
+      <div class="taint-trace">
+        <div class="taint-head">Taint Path · <code>${escHtml(v.taintVar)}</code></div>
+        ${v.trace.map(t => `
+          <div class="taint-step">
+            <span class="taint-role ${t.role === 'Source' ? 'role-source' : t.role === 'Sink' ? 'role-sink' : 'role-prop'}">${t.role}</span>
+            <span style="color:var(--text-3)">L${t.line}</span>
+            <span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(t.code)}</span>
+          </div>
+        `).join('')}
+      </div>` : '';
+
+    const fixBtnHtml = v.autoFix ? `
+      <button class="mini-btn fix-btn" onclick="applySafeFix(${v.lineNum}, '${v.id}')">Apply Fix · ${escHtml(v.autoFix.label)}</button>` : '';
+
+    const secBtnHtml = v.secureExample ? `
+      <button class="mini-btn" onclick="toggleSnippet('snip-${idx}')">Secure Pattern</button>
+      <pre class="secure-snippet" id="snip-${idx}">${escHtml(v.secureExample)}</pre>` : '';
+
+    return `
+      <div class="vuln-item ${v.severity}">
+        <div class="vuln-top">
+          <div class="vuln-type">${escHtml(v.type)}</div>
+          <div class="tag-row">
+            ${v.isTaint ? `<span class="taint-chip">Taint</span>` : ''}
+            <span class="meta-chip">${escHtml(v.cwe)}</span>
+            <span class="sev-pill sev-${v.severity}"><span class="sev-dot"></span>${v.severity}</span>
+          </div>
+        </div>
+        <div class="vuln-desc">${escHtml(v.desc)}<span class="vuln-meta-sub">${escHtml(v.owasp)} · ${escHtml(v.confidence)}</span></div>
+        <button class="vuln-line-btn" onclick="jumpToLine(${v.lineNum})" title="Jump to line in editor">
+          <span>L${v.lineNum}</span>
+          <span style="color:var(--text-2);overflow:hidden;text-overflow:ellipsis;">${escHtml(v.lineText)}</span>
+        </button>
+        ${traceHtml}
+        <div class="vuln-fix"><strong style="color:var(--green);font-weight:600;">Fix:</strong> ${escHtml(v.fix)}</div>
+        ${(fixBtnHtml || secBtnHtml) ? `<div class="vuln-actions">${fixBtnHtml}${secBtnHtml}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function toggleSnippet(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+function applySafeFix(lineNum, ruleId) {
+  const finding = lastResults.find(r => r.lineNum === lineNum && r.id === ruleId);
+  if (!finding || !finding.autoFix) return;
+  const lines = codeInput.value.split('\n');
+  const idx = lineNum - 1;
+  if (idx < 0 || idx >= lines.length) return;
+  const updated = lines[idx].replace(finding.autoFix.match, finding.autoFix.replace);
+  if (updated === lines[idx]) {
+    showToast('Line already patched or modified.');
+    return;
+  }
+  lines[idx] = updated;
+  codeInput.value = lines.join('\n');
+  updateEditorMeta();
+  showToast(`Patched line ${lineNum} — re-analyzing`);
+  analyzeCode();
+}
+
+function switchRightTab(tab) {
+  activeRightTab = tab;
+  ['findings', 'owasp', 'analytics'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+    document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tab);
+  });
+  document.getElementById('filterControls').style.display = tab === 'findings' ? 'flex' : 'none';
+  if (tab === 'analytics') renderAnalytics(lastMetrics, lastResults);
+}
+
+function renderOwaspBreakdown(results) {
+  const container = document.getElementById('owaspBreakdown');
+  if (!results.length) {
+    container.innerHTML = `<div class="safe-state" style="padding:70px 20px;"><div class="state-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg></div><h3>Clean Compliance Profile</h3><p>No OWASP Top 10 or CWE violations detected.</p></div>`;
+    return;
+  }
+  const byOwasp = {}, byCwe = {};
+  results.forEach(r => {
+    byOwasp[r.owasp] = (byOwasp[r.owasp] || 0) + 1;
+    byCwe[r.cwe] = (byCwe[r.cwe] || 0) + 1;
+  });
+  const maxO = Math.max(...Object.values(byOwasp));
+  const maxC = Math.max(...Object.values(byCwe));
+
+  container.className = '';
+  container.innerHTML = `
+    <div class="stat-block">
+      <h4>OWASP Top 10:2021 Distribution</h4>
+      ${Object.entries(byOwasp).sort((a, b) => b[1] - a[1]).map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-head"><span>${escHtml(k)}</span><strong>${v}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / maxO) * 100}%"></div></div>
+        </div>`).join('')}
+    </div>
+    <div class="stat-block" style="margin-top:20px;">
+      <h4>Top CWE Identifiers</h4>
+      ${Object.entries(byCwe).sort((a, b) => b[1] - a[1]).map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-head"><span>${escHtml(k)}</span><strong>${v}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / maxC) * 100}%; background:linear-gradient(90deg, var(--orange), var(--red))"></div></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderAnalytics(metrics, results) {
+  const el = document.getElementById('analyticsContent');
+  const mHtml = metrics ? `
+    <div class="stat-block">
+      <h4>Code Telemetry</h4>
+      <div class="metrics-grid">
+        <div class="metric-box"><div class="ml">Executable Lines</div><div class="mv">${metrics.code} <span style="font-size:12px;color:var(--text-3)">/ ${metrics.total}</span></div></div>
+        <div class="metric-box"><div class="ml">Cyclomatic Complexity</div><div class="mv">${metrics.complexity}</div></div>
+        <div class="metric-box"><div class="ml">Taint Data-Flows</div><div class="mv" style="color:var(--violet)">${results.filter(r => r.isTaint).length}</div></div>
+        <div class="metric-box"><div class="ml">Secret / Entropy Hits</div><div class="mv" style="color:var(--orange)">${results.filter(r => r.cwe === 'CWE-798').length}</div></div>
+      </div>
+    </div>` : '<p style="font-size:12px;color:var(--text-3);margin-bottom:16px;">Run an analysis to populate live telemetry.</p>';
+
+  const histHtml = `
+    <div class="stat-block">
+      <h4>Recent Scans</h4>
+      ${scanHistory.length ? scanHistory.map((h, i) => {
+        const prev = scanHistory[i + 1];
+        const delta = prev ? h.score - prev.score : 0;
+        const deltaStr = prev && delta !== 0 ? `<span style="color:${delta > 0 ? 'var(--green)' : 'var(--red)'};font-weight:600;margin-left:4px;">(${delta > 0 ? '+' : ''}${delta})</span>` : '';
+        return `<div class="history-item">
+          <div><strong>${escHtml(h.lang.toUpperCase())}</strong> <span style="color:var(--text-3)">· ${h.count} issue(s) · ${escHtml(h.time)}</span></div>
+          <div><strong style="color:var(--text)">${h.score}/100</strong>${deltaStr}</div>
+        </div>`;
+      }).join('') : '<p style="font-size:12px;color:var(--text-3)">No scans recorded yet.</p>'}
+    </div>`;
+
+  el.innerHTML = mHtml + histHtml;
+}
+
+function recordHistory(lang, count, score) {
+  scanHistory.unshift({ lang, count, score, time: new Date().toLocaleTimeString() });
+  scanHistory = scanHistory.slice(0, 8);
+  try { localStorage.setItem('seculens_history', JSON.stringify(scanHistory)); } catch (_) {}
+}
+
+function renderExecutiveReport(results, metrics, score, grade, color) {
+  const sec = document.getElementById('reportSection');
+  sec.style.display = 'block';
+  document.getElementById('reportTimestamp').textContent = new Date().toLocaleTimeString();
+
+  const taintCnt = results.filter(r => r.isTaint).length;
+  const estMinutes = results.reduce((acc, r) => acc + ({ critical: 30, high: 20, medium: 10, low: 5 }[r.severity] || 10), 0);
+
+  document.getElementById('reportGrid').innerHTML = `
+    <div class="report-card"><div class="rc-label">Lines Scanned</div><div class="rc-val">${metrics.total}</div></div>
+    <div class="report-card"><div class="rc-label">Findings</div><div class="rc-val" style="color:${results.length ? 'var(--red)' : 'var(--green)'}">${results.length}</div></div>
+    <div class="report-card"><div class="rc-label">Taint Paths</div><div class="rc-val" style="color:var(--violet)">${taintCnt}</div></div>
+    <div class="report-card"><div class="rc-label">Posture</div><div class="rc-val" style="color:${color}">${score} · ${grade}</div></div>
+    <div class="report-card"><div class="rc-label">Est. Remediation</div><div class="rc-val" style="color:var(--text-2)">${estMinutes}m</div></div>
+  `;
+
+  if (!results.length) {
+    document.getElementById('reportText').innerHTML = `<span style="color:var(--green)">Passed:</span> All static, taint-flow, and secret checks succeeded for <code>${metrics.lang.toUpperCase()}</code>.`;
+    return;
+  }
+
+  const uniqueTypes = [...new Set(results.map(r => r.type))];
+  const sevDots = { critical: 'var(--red)', high: 'var(--orange)', medium: 'var(--yellow)', low: 'var(--green)' };
+  document.getElementById('reportText').innerHTML = uniqueTypes.map(t => {
+    const r = results.find(x => x.type === t);
+    return `<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:3px;"><span style="width:6px;height:6px;border-radius:50%;background:${sevDots[r.severity]};flex-shrink:0;transform:translateY(-1px);"></span><span><strong style="color:var(--text);font-weight:600;">${escHtml(t)}</strong> <span style="color:var(--text-3);font-family:var(--mono);font-size:11px;">(${escHtml(r.cwe)})</span> — ${escHtml(r.desc)}</span></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RULES MODAL & CUSTOM RULES
+// ═══════════════════════════════════════════════════════════════
+function openRulesModal() {
+  document.getElementById('rulesModal').classList.add('open');
+  renderRulesModalList();
+}
+function closeRulesModal() {
+  document.getElementById('rulesModal').classList.remove('open');
+}
+function addCustomRule() {
+  const name = document.getElementById('crName').value.trim();
+  const lang = document.getElementById('crLang').value;
+  const pattern = document.getElementById('crPattern').value.trim();
+  const severity = document.getElementById('crSev').value;
+  const cwe = document.getElementById('crCwe').value.trim() || 'CWE-Custom';
+  const fix = document.getElementById('crFix').value.trim() || 'Remediate according to internal policy.';
+  if (!name || !pattern) { showToast('Provide both rule name and regex pattern.'); return; }
+  try { new RegExp(pattern); } catch (e) { showToast('Invalid regex: ' + e.message); return; }
+
+  customRules.push({ id: 'CUST_' + Date.now(), name, lang, pattern, severity, cwe, fix });
+  try { localStorage.setItem('seculens_custom_rules', JSON.stringify(customRules)); } catch (_) {}
+  document.getElementById('crName').value = '';
+  document.getElementById('crPattern').value = '';
+  document.getElementById('crCwe').value = '';
+  document.getElementById('crFix').value = '';
+  renderRulesModalList();
+  showToast(`Added rule: ${name}`);
+}
+
+function toggleBuiltinRule(id) {
+  if (disabledRuleIds.has(id)) disabledRuleIds.delete(id);
+  else disabledRuleIds.add(id);
+  renderRulesModalList();
+}
+
+function deleteCustomRule(id) {
+  customRules = customRules.filter(r => r.id !== id);
+  try { localStorage.setItem('seculens_custom_rules', JSON.stringify(customRules)); } catch (_) {}
+  renderRulesModalList();
+}
+
+function renderRulesModalList() {
+  const box = document.getElementById('rulesListModal');
+  const custHtml = customRules.map(r => `
+    <div class="rule-row">
+      <div><strong>${escHtml(r.name)}</strong> <span class="meta-chip">${escHtml(r.lang)}</span> <span class="meta-chip">${escHtml(r.cwe)}</span>
+      <div style="color:var(--text-3);font-family:var(--mono);font-size:11px;margin-top:2px;">/${escHtml(r.pattern)}/</div></div>
+      <button class="mini-btn" onclick="deleteCustomRule('${r.id}')">Remove</button>
+    </div>`).join('');
+
+  const allBuiltins = Object.entries(RULES).flatMap(([lang, arr]) => arr.map(r => ({ ...r, lang })));
+  const builtinHtml = allBuiltins.map(r => {
+    const enabled = !disabledRuleIds.has(r.id);
+    return `
+      <div class="rule-row" style="opacity:${enabled ? 1 : 0.45}">
+        <div><strong>${escHtml(r.type)}</strong> <span class="meta-chip">${r.lang}</span> <span class="meta-chip">${r.cwe}</span>
+        <div style="color:var(--text-3);font-size:11px;margin-top:2px;">${escHtml(r.owasp)}</div></div>
+        <button class="mini-btn" onclick="toggleBuiltinRule('${r.id}')">${enabled ? 'Enabled' : 'Disabled'}</button>
+      </div>`;
+  }).join('');
+
+  box.innerHTML = (customRules.length ? `<div class="micro-label" style="margin-bottom:8px;">Custom Rules</div>${custHtml}` : '') +
+    `<div class="micro-label" style="margin:12px 0 8px;">Built-in Rules (${allBuiltins.length})</div>${builtinHtml}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  EXPORT & UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function buildMarkdownReport() {
+  const score = computeScore(lastResults);
+  const [grade] = getGrade(score);
+  return [
+    '# SecuLens Security Analysis Report',
+    `- **Generated:** ${new Date().toLocaleString()}`,
+    `- **Language:** ${effectiveLang.toUpperCase()}`,
+    `- **Security Score:** ${score}/100 (Grade ${grade})`,
+    `- **Total Findings:** ${lastResults.length}`,
+    '',
+    ...lastResults.map((v, i) =>
+      `### ${i + 1}. [${v.severity.toUpperCase()}] ${v.type} (${v.cwe})\n- **Line ${v.lineNum}:** \`${v.lineText}\`\n- **OWASP:** ${v.owasp}\n- **Issue:** ${v.desc}\n- **Fix:** ${v.fix}\n`
+    )
+  ].join('\n');
+}
+
+function copyReport() {
+  if (!lastMetrics) { showToast('Run an analysis first.'); return; }
+  const text = buildMarkdownReport();
+  navigator.clipboard.writeText(text).then(() => showToast('Report copied to clipboard'));
+}
+
+function exportReport(format) {
+  if (!lastMetrics) { showToast('Run an analysis first.'); return; }
+  let content = '', mime = 'text/plain', ext = 'txt';
+  if (format === 'markdown') {
+    content = buildMarkdownReport(); mime = 'text/markdown'; ext = 'md';
+  } else if (format === 'json') {
+    const sarifLite = {
+      tool: { name: 'SecuLens', version: '2.0.0' },
+      timestamp: new Date().toISOString(),
+      language: effectiveLang,
+      score: computeScore(lastResults),
+      metrics: lastMetrics,
+      results: lastResults.map(r => ({
+        ruleId: r.id, severity: r.severity, cwe: r.cwe, owasp: r.owasp,
+        line: r.lineNum, snippet: r.lineText, message: r.desc, remediation: r.fix,
+        taintTrace: r.trace || null
+      }))
+    };
+    content = JSON.stringify(sarifLite, null, 2); mime = 'application/json'; ext = 'json';
+  } else if (format === 'csv') {
+    const escCsv = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+    content = 'Severity,Type,CWE,OWASP,Line,Snippet,Remediation\n' +
+      lastResults.map(r => [r.severity, r.type, r.cwe, r.owasp, r.lineNum, r.lineText, r.fix].map(escCsv).join(',')).join('\n');
+    mime = 'text/csv'; ext = 'csv';
+  }
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `seculens-report.${ext}`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`Exported seculens-report.${ext}`);
+}
+
+function clearAll() {
+  codeInput.value = '';
+  lastResults = [];
+  lastMetrics = null;
+  focusedLine = null;
+  activeSevFilter = 'all';
+  document.querySelectorAll('.summary-cell').forEach(c => {
+    c.classList.toggle('active-filter', c.dataset.sev === 'all');
+  });
+  document.getElementById('summaryBar').style.display = 'none';
+  document.getElementById('scoreDisplay').style.display = 'none';
+  document.getElementById('reportSection').style.display = 'none';
+  document.getElementById('findingSearch').value = '';
+  updateEditorMeta();
+  renderGutter();
+  applyFindingsFilter();
+  renderOwaspBreakdown([]);
+  renderAnalytics(null, []);
+}
+
+function escHtml(str) {
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+renderSamples();
+updateEditorMeta();
+updateDetectedBadge();
+renderGutter();
+</script>
+</body>
+</html>

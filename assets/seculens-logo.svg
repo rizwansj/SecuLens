@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="120" height="120" fill="none">
+  <defs>
+    <clipPath id="secMonogramClip">
+      <circle cx="50" cy="50" r="39" />
+    </clipPath>
+    <linearGradient id="secBgGrad" x1="8" y1="8" x2="92" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14161b" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+    <linearGradient id="secRimGrad" x1="8" y1="8" x2="92" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f1f5f9" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#64748b" stop-opacity="0.35" />
+    </linearGradient>
+    <linearGradient id="secSilverGrad" x1="12" y1="8" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#d4d8df" />
+      <stop offset="80%" stop-color="#8b929e" />
+      <stop offset="100%" stop-color="#e5e7eb" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="46" fill="url(#secBgGrad)" stroke="url(#secRimGrad)" stroke-width="2.5" />
+  <g clip-path="url(#secMonogramClip)" fill="url(#secSilverGrad)">
+    <path d="M11 11 H36 V37 H27 V26 L19 43 H36 V89 H11 V57 H21 L27 73 V50 H11 Z" />
+    <path d="M39 11 H61 V26 H47 V42 H57 V50 H47 V74 H61 V89 H39 Z" />
+    <path d="M64 11 H89 V37 H80 L72 26 V74 L80 63 H89 V89 H64 Z" />
+  </g>
+</svg>
